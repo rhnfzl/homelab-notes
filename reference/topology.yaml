@@ -19,6 +19,11 @@ roles:
     zone: services
     endpoint: 192.0.2.20
     ipv6: 2001:db8::20
+  host_metrics_collector:
+    zone: management
+  host_metrics_store:
+    zone: services
+    endpoint: metrics.example.test
   feed_reader:
     zone: services
     endpoint: feeds.example.test
@@ -42,3 +47,9 @@ relationships:
   - from: dashboard
     to: telemetry_store
     purpose: Read data for charts
+  - from: host_metrics_collector
+    to: host_metrics_store
+    purpose: Send host storage metrics
+  - from: dashboard
+    to: host_metrics_store
+    purpose: Query host metrics for charts

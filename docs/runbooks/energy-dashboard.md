@@ -11,9 +11,19 @@ I check the sensor, then the collector, then the database and dashboard. When on
 
 Write down the time range and use the same window at each step. An absent reading is different from a reading of zero. Check the source before calculating totals or adding a missing value.
 
+## Change a data producer
+
+Before removing an old collector, list the streams it writes and identify every dashboard and alert that reads them. Keep the old path available during the comparison. Send replacement output to a separate destination if both writers would otherwise write the same events.
+
+For each stream, compare the count, latest event timestamp, and a known reading over the same interval. Test the expected schedule plus a delayed or missed run. Check that the database, dashboard, and freshness check all receive the replacement data. Retire the old writer when those checks pass. Record how to restore it if the new stream goes quiet.
+
+Use the [late-event rehearsal](../../examples/energy-dashboard/README.md#replay-a-late-event) to test an overlapping replay before using one on real data.
+
 ## Heating readings from ebusd
 
 When a heating reading stops updating, compare the last valid reading from ebusd with the value and timestamp shown by Home Assistant. A fresh ebusd update with an old Home Assistant state points to the handoff. An old reading in both places means I start at the collector.
+
+When comparing a series of readings, record the operating state beside each sample. Compare intervals with similar supply and return temperatures, pump state, burner state, and hot-water demand. Keep refill events and operating changes separate. Use the [settings snapshot example](../../examples/ebusd/README.md#compare-read-only-settings-snapshots) to check whether a settings difference is real or a missing read.
 
 ## Practice on sample data
 

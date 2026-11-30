@@ -39,6 +39,17 @@ docker compose exec -T database psql -X -v ON_ERROR_STOP=1 -U demo_admin -d ener
 
 Look for `energy|fresh`, `heating|stale`, and `weather|missing`. The expected stream list keeps missing data visible. A dashboard query over actual rows alone could hide that stream.
 
+## Replay a late event
+
+Use the running database to [replay two fabricated events](cutover.sql). The first export misses an event that appears after its checkpoint advances. A second export replays an overlapping window and uses the same event key to skip the repeat.
+
+```sh
+docker compose exec -T database psql -XqAt -v ON_ERROR_STOP=1 \
+  -U demo_admin -d energy_demo < cutover.sql
+```
+
+Expect `checkpoint only|1`, then `after overlap|2`. The final lines list both event IDs once. The exercise only creates temporary tables and rolls back the transaction.
+
 ## What I checked
 
 Both containers passed their health checks. Grafana opened its data source and returned 144 readings through the provisioned dashboard query. The same database account could read the table and was denied a delete. In a disposable PostgreSQL project, the freshness query returned all three expected statuses. Moving the sample timestamp ahead of the check time returned `future timestamp`.
