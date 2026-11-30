@@ -1,0 +1,7 @@
+apiVersion: 1
+
+providers:
+  - name: Homelab examples
+    type: file
+    options:
+      path: /etc/homelab-example/dashboards

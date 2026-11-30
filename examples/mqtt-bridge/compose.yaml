@@ -1,0 +1,17 @@
+services:
+  broker:
+    image: eclipse-mosquitto:2.0.23
+    user: "1883:1883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./topics.acl:/mosquitto/config/topics.acl:ro
+      - auth:/mosquitto/auth
+    networks:
+      - lab
+
+volumes:
+  auth:
+
+networks:
+  lab:
+    internal: true

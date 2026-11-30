@@ -1,0 +1,44 @@
+name: homelab-pgadmin-example
+
+services:
+  pgadmin:
+    image: dpage/pgadmin4:9.19
+    environment:
+      PGADMIN_DEFAULT_EMAIL: operator@lab.example.test
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEMO_PASSWORD:?set a disposable pgAdmin password}
+      PGADMIN_DISABLE_POSTFIX: "1"
+      PGADMIN_LISTEN_PORT: "5050"
+      PGADMIN_CONFIG_ALLOW_SPECIAL_EMAIL_DOMAINS: "['test']"
+    ports:
+      - "127.0.0.1:${PGADMIN_PORT:-15050}:5050"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+      - ./servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/venv/bin/python3", "-c", "from urllib.request import urlopen; urlopen('http://localhost:5050/misc/ping', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  database:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: demo_reports
+      POSTGRES_USER: fixture_admin
+      POSTGRES_PASSWORD: ${PGADMIN_DB_PASSWORD:?set a disposable database password}
+      FIXTURE_READER_PASSWORD: ${PGADMIN_READER_PASSWORD:?set a disposable reader password}
+    volumes:
+      - database-data:/var/lib/postgresql/data
+      - ./fixture.sql:/docker-entrypoint-initdb.d/fixture.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "fixture_admin", "-d", "demo_reports"]
+      interval: 3s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  pgadmin-data:
+  database-data:

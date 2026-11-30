@@ -1,0 +1,66 @@
+services:
+  workflow:
+    image: docker.n8n.io/n8nio/n8n:2.49.8@sha256:9a83f64039070a846723cdf7d95b85db9ad1e6fadb38cad1ca12eceb04e04f33
+    init: true
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        node /fixture/seed-credentials.js
+        n8n import:credentials --input=/home/node/.n8n/fixture-credentials.json
+        rm /home/node/.n8n/fixture-credentials.json
+        n8n import:workflow --input=/fixture/workflow.json
+        n8n publish:workflow --id=LabHealthInput01
+        exec n8n start
+    environment:
+      FIXTURE_WRITER_PASSWORD: ${HEALTH_FIXTURE_WRITER_PASSWORD:?generate a local writer password}
+      FIXTURE_WEBHOOK_KEY: ${HEALTH_FIXTURE_WEBHOOK_KEY:?generate a local webhook key}
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_PAYLOAD_SIZE_MAX: "1"
+      N8N_DISABLED_MODULES: mcp-registry
+      EXECUTIONS_DATA_SAVE_ON_ERROR: none
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: none
+      EXECUTIONS_DATA_SAVE_ON_PROGRESS: "false"
+      EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS: "false"
+    tmpfs:
+      - /home/node/.n8n:uid=1000,gid=1000,mode=0700
+    volumes:
+      - ./workflow.json:/fixture/workflow.json:ro
+      - ./seed-credentials.js:/fixture/seed-credentials.js:ro
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5678/healthz/readiness').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+
+  database:
+    image: postgres:16@sha256:f9a7b9ebf6f56201f949db745e47bc423c0f0f8294bafe991cc10bf74b029657
+    environment:
+      POSTGRES_USER: fixture_admin
+      POSTGRES_DB: health_fixture
+      POSTGRES_PASSWORD: ${HEALTH_FIXTURE_ADMIN_PASSWORD:?generate a local database administrator password}
+      FIXTURE_WRITER_PASSWORD: ${HEALTH_FIXTURE_WRITER_PASSWORD:?generate a local writer password}
+    volumes:
+      - readings:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-fixture.sql:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$$FIXTURE_WRITER_PASSWORD" psql -X -At -h 127.0.0.1 -U fixture_ingest -d health_fixture
+          -c "SELECT has_function_privilege(current_user, 'fixture.ingest(jsonb)', 'EXECUTE')" | grep -qx t
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+networks:
+  default:
+    internal: true
+
+volumes:
+  readings:

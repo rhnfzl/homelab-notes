@@ -1,0 +1,23 @@
+name: homelab-uptime-example
+
+services:
+  monitor:
+    image: louislam/uptime-kuma:2.5.12
+    environment:
+      UPTIME_KUMA_DB_TYPE: sqlite
+    ports:
+      - "127.0.0.1:${KUMA_PORT:-3001}:3001"
+    volumes:
+      - monitor-data:/app/data
+
+  sample-service:
+    image: busybox:1.37.0
+    command: ["httpd", "-f", "-p", "8080", "-h", "/www"]
+    volumes:
+      - ./sample.html:/www/index.html:ro
+    networks:
+      default:
+        aliases: [sample.example.test]
+
+volumes:
+  monitor-data:

@@ -1,0 +1,70 @@
+{
+  "id": "HomelabReading01",
+  "name": "Classify a synthetic reading",
+  "active": false,
+  "nodes": [
+    {
+      "id": "manual",
+      "name": "Run example",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "parameters": {}
+    },
+    {
+      "id": "fixture",
+      "name": "Sample reading",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 0],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "read-watts",
+              "name": "watts",
+              "type": "number",
+              "value": 450
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "result",
+      "name": "Classify reading",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [480, 0],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "copy-watts",
+              "name": "watts",
+              "type": "number",
+              "value": "={{ $json.watts }}"
+            },
+            {
+              "id": "test-watts",
+              "name": "aboveThreshold",
+              "type": "boolean",
+              "value": "={{ $json.watts >= 400 }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Run example": {
+      "main": [[{"node": "Sample reading", "type": "main", "index": 0}]]
+    },
+    "Sample reading": {
+      "main": [[{"node": "Classify reading", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {"executionOrder": "v1"}
+}

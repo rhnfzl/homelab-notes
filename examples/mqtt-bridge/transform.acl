@@ -1,0 +1,9 @@
+user publisher
+topic write example/health/raw
+
+user reader
+topic read example/health/event
+
+user bridge
+topic read example/health/raw
+topic write example/health/event

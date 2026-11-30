@@ -1,0 +1,67 @@
+name: homelab-dns-demo
+
+services:
+  adguard:
+    image: adguard/adguardhome:v1.0.0
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    # The official executable carries this file capability.
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    working_dir: /opt/adguardhome/work
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        cp /example/AdGuardHome.yaml ./AdGuardHome.yaml
+        exec /opt/adguardhome/AdGuardHome --no-check-update -c ./AdGuardHome.yaml -w .
+    depends_on:
+      unbound:
+        condition: service_healthy
+    volumes:
+      - type: bind
+        source: ./AdGuardHome.yaml
+        target: /example/AdGuardHome.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /opt/adguardhome/work:mode=0700,uid=65534,gid=65534,size=16m
+    networks:
+      dns:
+        ipv4_address: 192.0.2.54
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          nslookup -type=a allowed.example.test. 127.0.0.1:5353 |
+          grep -Fxq 'Address: 198.51.100.10'
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+  unbound:
+    build: .
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks:
+      dns:
+        ipv4_address: 192.0.2.53
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          dig @127.0.0.1 -p 5353 allowed.example.test. A +short +tries=1 +time=1 |
+          grep -Fxq '198.51.100.10'
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+networks:
+  dns:
+    internal: true
+    ipam:
+      config:
+        - subnet: 192.0.2.48/28

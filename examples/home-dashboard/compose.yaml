@@ -1,0 +1,55 @@
+name: homelab-directory-demo
+
+services:
+  dashboard:
+    image: python:3.13-slim
+    command: ["python", "-B", "/example/dashboard.py"]
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "127.0.0.1:13006:8080"
+    volumes:
+      - type: bind
+        source: ./dashboard.py
+        target: /example/dashboard.py
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./directory.json
+        target: /example/directory.json
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      default:
+        aliases: [dashboard.example.test]
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import http.client; conn = http.client.HTTPConnection('dashboard.example.test', 8080, timeout=1); conn.request('GET','/live'); assert conn.getresponse().status == 204
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+  fixture:
+    image: busybox:1.37.0
+    command: ["httpd", "-f", "-p", "8080", "-h", "/fixture"]
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - type: bind
+        source: ./index.html
+        target: /fixture/index.html
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      default:
+        aliases: [fixture.example.test]

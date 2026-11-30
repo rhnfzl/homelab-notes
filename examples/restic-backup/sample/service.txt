@@ -1,0 +1,3 @@
+Synthetic service export
+Records: 3
+Status: ready

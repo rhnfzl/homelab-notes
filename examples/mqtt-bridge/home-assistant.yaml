@@ -1,0 +1,12 @@
+homeassistant:
+  name: Example home
+
+frontend:
+config:
+
+mqtt:
+  sensor:
+    - name: Fixture event
+      unique_id: example_fixture_event
+      state_topic: example/health/event
+      value_template: "{{ value_json.value }}"

@@ -1,0 +1,12 @@
+- name: Configure the example service on this machine
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Write a disposable service configuration
+      ansible.builtin.copy:
+        dest: "{{ fixture_dir }}/homelab-example.ini"
+        mode: "0600"
+        content: |
+          [service]
+          label = example-service

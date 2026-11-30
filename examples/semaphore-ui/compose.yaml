@@ -1,0 +1,25 @@
+name: homelab-semaphore-example
+
+services:
+  semaphore:
+    image: semaphoreui/semaphore:v2.20.23
+    environment:
+      SEMAPHORE_DB_DIALECT: sqlite
+      SEMAPHORE_DB_PATH: /var/lib/semaphore
+      SEMAPHORE_ADMIN: fixture-admin
+      SEMAPHORE_ADMIN_NAME: Fixture operator
+      SEMAPHORE_ADMIN_EMAIL: operator@lab.example.test
+      SEMAPHORE_ADMIN_PASSWORD: ${SEMAPHORE_DEMO_PASSWORD:?set a disposable admin password}
+      SEMAPHORE_ACCESS_KEY_ENCRYPTION: ${SEMAPHORE_DEMO_KEY:?generate a base64 key with 32 random bytes}
+    ports:
+      - "127.0.0.1:${SEMAPHORE_PORT:-15300}:3000"
+    volumes:
+      - semaphore-data:/var/lib/semaphore
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:3000/api/ping"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+volumes:
+  semaphore-data:

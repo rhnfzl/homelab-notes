@@ -1,0 +1,23 @@
+name: Check a disposable runner
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check-runner:
+    runs-on: [self-hosted, linux, example-ci]
+    timeout-minutes: 5
+    steps:
+      - name: Check the job user and working environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -s)" = Linux
+          test "$(id -u)" -ne 0
+          test ! -S /var/run/docker.sock
+          scratch=$(mktemp -d)
+          trap 'rmdir "$scratch"' EXIT
+          test -w "$scratch"
+          printf 'Disposable runner ready\n'

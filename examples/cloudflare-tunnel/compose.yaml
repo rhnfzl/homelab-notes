@@ -1,0 +1,62 @@
+name: homelab-tunnel-demo
+
+services:
+  origin:
+    image: busybox:1.37.0
+    command: ["httpd", "-f", "-p", "8080", "-h", "/fixture"]
+    read_only: true
+    user: "65534:65534"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - type: bind
+        source: ./index.html
+        target: /fixture/index.html
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      origin:
+        aliases: [origin.example.test]
+
+  validate:
+    profiles: [tools]
+    image: cloudflare/cloudflared:2026.11.2
+    command: ["tunnel", "--config", "/example/ingress.yaml", "ingress", "validate"]
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - type: bind
+        source: ./ingress.yaml
+        target: /example/ingress.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+
+  connector:
+    profiles: [connect]
+    image: cloudflare/cloudflared:2026.11.2
+    command: ["tunnel", "--no-autoupdate", "run", "--token-file", "/run/secrets/tunnel-token"]
+    user: "${DEMO_UID:-65532}:${DEMO_GID:-65532}"
+    depends_on: [origin]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - type: bind
+        source: ./.secrets/tunnel-token
+        target: /run/secrets/tunnel-token
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      origin: {}
+      uplink:
+        gw_priority: 1
+
+networks:
+  origin:
+    internal: true
+  uplink: {}

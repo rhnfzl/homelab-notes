@@ -1,0 +1,16 @@
+apiVersion: 1
+
+datasources:
+  - name: Synthetic energy readings
+    uid: energy-demo-db
+    type: postgres
+    url: database:5432
+    user: dashboard_reader
+    secureJsonData:
+      password: $READINGS_VIEWER_PASSWORD
+    jsonData:
+      database: energy_demo
+      postgresVersion: 1600
+      sslmode: disable
+      timescaledb: false
+    editable: false

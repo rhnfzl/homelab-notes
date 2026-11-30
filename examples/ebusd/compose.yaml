@@ -1,0 +1,16 @@
+services:
+  ebusd:
+    image: john30/ebusd:v26.1@sha256:59bf92661bd49900ec64d6bb994556ee8f4f06c036f640163908439b684bc066
+    network_mode: none
+    volumes:
+      - ./messages:/fixture:ro
+    command:
+      - --foreground
+      - --device=/dev/null
+      - --nodevicecheck
+      - --readonly
+      - --pollinterval=0
+      - --configpath=/fixture
+      - --inject=stop
+      - FF08FE0100/012A
+      - read -m 3600 -c demo temperature

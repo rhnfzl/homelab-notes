@@ -1,0 +1,33 @@
+services:
+  extractor:
+    image: phpdockerio/readability-js-server:2.0.4@sha256:84fa3c92dc3164c20d77340b80e7d6857263d215b0e78ec86ccf992bfcaa9a0a
+    environment:
+      # Only permit the fixture on the isolated Compose network below.
+      BLOCK_PRIVATE_NETWORKS: "false"
+    depends_on:
+      fixture:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  fixture:
+    image: busybox:1.38.0-musl@sha256:80e38f9a1b39188b8bdb28879178edb322a4402b081a9aedda1924609decd6f6
+    command: ["httpd", "-f", "-p", "8080", "-h", "/site"]
+    volumes:
+      - ./article.html:/site/article.html:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/article.html"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks:
+      default:
+        aliases:
+          - article.example.test
+
+networks:
+  default:
+    internal: true

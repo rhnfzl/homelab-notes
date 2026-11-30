@@ -1,0 +1,14 @@
+services:
+  broker:
+    volumes:
+      - ./transform.acl:/mosquitto/config/topics.acl:ro
+  bridge:
+    build:
+      context: .
+      dockerfile: Dockerfile.bridge
+    environment:
+      BRIDGE_PASSWORD: ${BRIDGE_PASSWORD:-}
+    depends_on:
+      - broker
+    networks:
+      - lab

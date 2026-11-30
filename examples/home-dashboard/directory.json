@@ -1,0 +1,14 @@
+[
+  {
+    "category": "Reading",
+    "title": "Feed reader",
+    "link": "https://feeds.example.test/",
+    "check_fixture": true
+  },
+  {
+    "category": "Operations",
+    "title": "Recovery notes",
+    "link": "https://notes.example.test/",
+    "check_fixture": false
+  }
+]

@@ -1,0 +1,5 @@
+model_list:
+  - model_name: sample-assistant
+    litellm_params:
+      model: openai/local-fixture
+      mock_response: The sample gateway is ready.

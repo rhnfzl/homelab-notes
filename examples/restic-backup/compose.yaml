@@ -1,0 +1,22 @@
+name: homelab-restic-example
+
+services:
+  restic:
+    image: restic/restic:0.20.0
+    hostname: backup-example
+    network_mode: none
+    environment:
+      RESTIC_REPOSITORY: /repository
+      RESTIC_PASSWORD_FILE: /run/secrets/repository_password
+    volumes:
+      - repository:/repository
+      - ./restored:/restored
+    secrets:
+      - repository_password
+
+volumes:
+  repository:
+
+secrets:
+  repository_password:
+    file: ./.restic-password

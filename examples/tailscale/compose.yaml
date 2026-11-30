@@ -1,0 +1,42 @@
+name: homelab-tailnet-demo
+
+services:
+  tailscale:
+    image: tailscale/tailscale:v1.104.7
+    entrypoint: ["tailscaled"]
+    command:
+      - --tun=userspace-networking
+      - --state=/var/lib/tailscale/tailscaled.state
+      - --socket=/var/run/tailscale/tailscaled.sock
+      - --no-logs-no-support
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /var/run/tailscale:size=1m
+      - /tmp:size=16m
+    volumes:
+      - node-state:/var/lib/tailscale
+
+  origin:
+    image: busybox:1.37.0
+    command: ["httpd", "-f", "-p", "127.0.0.1:8080", "-h", "/fixture"]
+    network_mode: "service:tailscale"
+    read_only: true
+    user: "65534:65534"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - type: bind
+        source: ./index.html
+        target: /fixture/index.html
+        read_only: true
+        bind:
+          create_host_path: false
+
+networks:
+  default:
+    internal: true
+
+volumes:
+  node-state:

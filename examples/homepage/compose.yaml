@@ -1,0 +1,24 @@
+name: homelab-homepage-demo
+
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:v2.8.0
+    ports:
+      - "127.0.0.1:13005:3000"
+    environment:
+      HOMEPAGE_ALLOWED_HOSTS: "127.0.0.1:13005"
+    volumes:
+      - type: bind
+        source: ./config/services.yaml
+        target: /app/config/services.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./config/settings.yaml
+        target: /app/config/settings.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /app/config:size=16m

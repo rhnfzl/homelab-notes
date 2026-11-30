@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 40,
+  "title": "Synthetic household power",
+  "uid": "synthetic-household-power",
+  "timezone": "utc",
+  "time": {
+    "from": "2025-01-15T00:00:00Z",
+    "to": "2025-01-16T00:00:00Z"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Power draw",
+      "description": "Generated readings at ten-minute intervals for one example day.",
+      "type": "timeseries",
+      "gridPos": {"h": 12, "w": 24, "x": 0, "y": 0},
+      "datasource": {"type": "grafana-postgresql-datasource", "uid": "energy-demo-db"},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {"type": "grafana-postgresql-datasource", "uid": "energy-demo-db"},
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT recorded_at AS time, power_watts FROM telemetry.readings WHERE $__timeFilter(recorded_at) ORDER BY time"
+        }
+      ],
+      "fieldConfig": {"defaults": {"unit": "watt", "min": 0}, "overrides": []}
+    }
+  ]
+}

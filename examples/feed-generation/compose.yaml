@@ -1,0 +1,15 @@
+services:
+  feed:
+    image: python:3.13-slim
+    working_dir: /example
+    command: ["python", "feed.py"]
+    ports:
+      - "127.0.0.1:${FEED_PORT:-8084}:8080"
+    volumes:
+      - ./feed.py:/example/feed.py:ro
+      - ./notices.json:/example/notices.json:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/healthz', timeout=1).close()"]
+      interval: 2s
+      timeout: 2s
+      retries: 10

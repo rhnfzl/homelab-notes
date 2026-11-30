@@ -1,0 +1,32 @@
+name: homelab-wal-g-example
+
+services:
+  database:
+    build: .
+    network_mode: none
+    environment:
+      POSTGRES_DB: fixture
+      POSTGRES_HOST_AUTH_METHOD: trust
+      PGDATABASE: fixture
+      PGHOST: /var/run/postgresql
+      PGUSER: postgres
+      WALG_FILE_PREFIX: /var/lib/wal-g
+    command:
+      - -c
+      - listen_addresses=localhost
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=wal-g wal-push "%p"
+    volumes:
+      - database-data:/var/lib/postgresql/data
+      - archive:/var/lib/wal-g
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-d", "fixture", "-U", "postgres"]
+      interval: 4s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  database-data:
+  archive:

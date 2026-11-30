@@ -1,0 +1,44 @@
+# Illustrative topology. Roles can share a guest. All endpoints are synthetic.
+zones:
+  devices: Home devices and their integrations
+  services: Applications, workflows, and data stores
+  management: Host administration and backup controls
+roles:
+  home_devices:
+    zone: devices
+  home_automation:
+    zone: services
+    endpoint: automation.example.test
+  workflows:
+    zone: services
+  dashboard:
+    audience: operator
+    zone: services
+    endpoint: dashboard.example.test
+  telemetry_store:
+    zone: services
+    endpoint: 192.0.2.20
+    ipv6: 2001:db8::20
+  feed_reader:
+    zone: services
+    endpoint: feeds.example.test
+  article_library:
+    zone: services
+    endpoint: reading.example.test
+  guest_administration:
+    zone: management
+  backup_controls:
+    zone: management
+relationships:
+  - from: home_devices
+    to: home_automation
+    purpose: Report device events
+  - from: home_automation
+    to: workflows
+    purpose: Supply state updates
+  - from: workflows
+    to: telemetry_store
+    purpose: Store selected readings
+  - from: dashboard
+    to: telemetry_store
+    purpose: Read data for charts

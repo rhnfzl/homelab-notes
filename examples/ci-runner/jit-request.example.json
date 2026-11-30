@@ -1,0 +1,6 @@
+{
+  "name": "example-ci-runner",
+  "runner_group_id": null,
+  "labels": ["self-hosted", "linux", "example-ci"],
+  "work_folder": "_work"
+}

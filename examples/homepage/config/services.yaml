@@ -1,0 +1,14 @@
+- Reading:
+    - Feed reader:
+        href: https://feeds.example.test
+        description: Collect and read article feeds
+    - Read later:
+        href: https://reading.example.test
+        description: Keep an article for later
+- Operations:
+    - Monitoring:
+        href: https://monitor.example.test
+        description: Check service availability
+    - Lab notes:
+        href: https://notes.example.test
+        description: Find diagrams and recovery guides

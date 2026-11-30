@@ -1,0 +1,29 @@
+services:
+  loki:
+    image: grafana/loki:3.7.0
+    command: ["-config.file=/etc/loki/local-config.yaml", "-reporting.enabled=false"]
+    ports:
+      - "127.0.0.1:13100:3100"
+    networks:
+      default:
+        aliases: [logs.example.test]
+  alloy:
+    image: grafana/alloy:v1.22.0
+    depends_on: [loki]
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        printf '%s\n' 'synthetic log rehearsal completed' > /tmp/fixture.log
+        cat > /tmp/example.alloy <<'CONFIG'
+        loki.source.file "fixture" {
+          targets = [{ __path__ = "/tmp/fixture.log", job = "fixture" }]
+          forward_to = [loki.write.fixture.receiver]
+        }
+
+        loki.write "fixture" {
+          endpoint {
+            url = "http://logs.example.test:3100/loki/api/v1/push"
+          }
+        }
+        CONFIG
+        exec /bin/alloy run --disable-reporting --storage.path=/tmp/alloy-data /tmp/example.alloy

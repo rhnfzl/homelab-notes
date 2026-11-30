@@ -1,0 +1,20 @@
+services:
+  proxy:
+    image: docker.litellm.ai/berriai/litellm:v1.111.1@sha256:83ead050a8e93842f3468a6cad3c43a0abb267915cdc84a0db8354cfd42dfd7c
+    command: ["--config", "/app/lab-config.yaml", "--host", "127.0.0.1", "--port", "4000"]
+    environment:
+      LITELLM_OFFLINE_MODE: "true"
+      LITELLM_MASTER_KEY: ${HOMELAB_LITELLM_KEY:-}
+    network_mode: none
+    volumes:
+      - ./config.yaml:/app/lab-config.yaml:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness', timeout=2).close()
+      interval: 5s
+      timeout: 3s
+      start_period: 20s
+      retries: 12

@@ -1,0 +1,57 @@
+{
+  "id": "LabHealthInput01",
+  "name": "Receive a synthetic reading",
+  "settings": {"executionOrder": "v1"},
+  "nodes": [
+    {
+      "id": "aab1a292-0e20-4f9e-8f1a-fe54cc037c31",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "name": "Receive reading",
+      "position": [0, 0],
+      "webhookId": "fe5a5ac0-3c5e-46a0-91f7-8832686e2330",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lab-health-fixture",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {"id": "LabHealthHeader1", "name": "Fixture webhook header"}
+      }
+    },
+    {
+      "id": "1ec88127-1998-4f99-b65b-8e046aa23d75",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "name": "Store reading",
+      "position": [240, 0],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM fixture.ingest($1::jsonb)",
+        "options": {"queryReplacement": "={{ [JSON.stringify($json.body ?? null)] }}"}
+      },
+      "credentials": {
+        "postgres": {"id": "LabHealthWriter1", "name": "Fixture PostgreSQL writer"}
+      }
+    },
+    {
+      "id": "77e1a39a-c1af-457f-a02c-afcda2f3147e",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "name": "Return result",
+      "position": [480, 0],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { result: $json.result } }}",
+        "options": {"responseCode": "={{ $json.status }}"}
+      }
+    }
+  ],
+  "connections": {
+    "Receive reading": {"main": [[{"node": "Store reading", "type": "main", "index": 0}]]},
+    "Store reading": {"main": [[{"node": "Return result", "type": "main", "index": 0}]]}
+  },
+  "active": false
+}

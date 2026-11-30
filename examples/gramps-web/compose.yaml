@@ -1,0 +1,14 @@
+name: homelab-gramps-example
+
+services:
+  family-tree:
+    image: ghcr.io/gramps-project/grampsweb@sha256:bf672745c0428ec37f398f51a89e07a0dabe4f2abc1038fd0952e358ae0228a3
+    network_mode: none
+    environment:
+      GRAMPSWEB_TREE: Fixture tree
+      GUNICORN_NUM_WORKERS: "1"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "from urllib.request import urlopen; urlopen('http://localhost:5000/', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 10

@@ -1,0 +1,5 @@
+{
+  "revision": "fixture-data-a",
+  "notice": "Example service is available",
+  "internal": "Fixture marker that must stay out of the build"
+}

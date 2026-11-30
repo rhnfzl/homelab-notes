@@ -1,0 +1,5 @@
+user publisher
+topic write example/health/event
+
+user reader
+topic read example/health/event

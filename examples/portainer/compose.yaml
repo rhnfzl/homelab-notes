@@ -1,0 +1,12 @@
+name: homelab-portainer-example
+
+services:
+  portainer:
+    image: portainer/portainer-ce:2.45.4
+    ports:
+      - "127.0.0.1:${PORTAINER_PORT:-19443}:9443"
+    volumes:
+      - portainer-data:/data
+
+volumes:
+  portainer-data:

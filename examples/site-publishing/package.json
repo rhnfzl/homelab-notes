@@ -1,0 +1,6 @@
+{
+  "name": "example-homelab-site",
+  "private": true,
+  "scripts": { "build": "astro build" },
+  "dependencies": { "astro": "7.4.13" }
+}

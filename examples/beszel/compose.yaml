@@ -1,0 +1,45 @@
+name: homelab-beszel-example
+
+services:
+  hub:
+    image: henrygd/beszel:0.21.2
+    environment:
+      APP_URL: http://localhost:${BESZEL_PORT:-18090}
+      DISABLE_SSH: "true"
+    ports:
+      - "127.0.0.1:${BESZEL_PORT:-18090}:8090"
+    tmpfs:
+      - /beszel_data
+    healthcheck:
+      test: ["CMD", "/beszel", "health", "--url", "http://localhost:8090"]
+      interval: 5s
+      timeout: 4s
+      retries: 6
+    networks:
+      default: {}
+      metrics:
+        aliases: [hub.example.test]
+
+  agent:
+    profiles: [agent]
+    image: henrygd/beszel-agent:0.21.2
+    depends_on:
+      hub:
+        condition: service_healthy
+    environment:
+      DISABLE_SSH: "true"
+      HUB_URL: http://hub.example.test:8090
+      KEY: ${BESZEL_PUBLIC_KEY:-}
+      TOKEN: ${BESZEL_AGENT_TOKEN:-}
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /var/lib/beszel-agent
+    networks:
+      metrics:
+        aliases: [agent.example.test]
+
+networks:
+  metrics:
+    internal: true

@@ -1,0 +1,50 @@
+services:
+  karakeep:
+    image: ghcr.io/karakeep-app/karakeep:0.35.0
+    environment:
+      NEXTAUTH_URL: http://127.0.0.1:${KARAKEEP_HTTP_PORT:-13001}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?generate a local session secret}
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?generate a local search key}
+      MEILI_ADDR: http://search.example.test:7700
+      BROWSER_WEB_URL: http://browser.example.test:9222
+      DATA_DIR: /data
+      DISABLE_NEW_RELEASE_CHECK: "true"
+    ports:
+      - "127.0.0.1:${KARAKEEP_HTTP_PORT:-13001}:3000"
+    volumes:
+      - bookmarks:/data
+    depends_on:
+      browser:
+        condition: service_started
+      search:
+        condition: service_healthy
+
+  browser:
+    image: ghcr.io/karakeep-app/karakeep-chrome@sha256:c3c6c4c0ec25cc0a843bbf3bc92f51f6c4ba0bbf2bbcbef97854fc83cf88196d
+    init: true
+    shm_size: 256m
+    networks:
+      default:
+        aliases:
+          - browser.example.test
+
+  search:
+    image: getmeili/meilisearch:v1.55.0
+    environment:
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?generate a local search key}
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - indexes:/meili_data
+    networks:
+      default:
+        aliases:
+          - search.example.test
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:7700/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  bookmarks:
+  indexes:

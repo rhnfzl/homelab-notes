@@ -1,0 +1,17 @@
+services:
+  workflow:
+    image: docker.n8n.io/n8nio/n8n:2.49.8
+    network_mode: none
+    environment:
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+    tmpfs:
+      - /home/node/.n8n:uid=1000,gid=1000,mode=0700
+    volumes:
+      - ./reading.json:/example/reading.json:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        n8n import:workflow --input=/example/reading.json
+        n8n execute --id=HomelabReading01 --rawOutput

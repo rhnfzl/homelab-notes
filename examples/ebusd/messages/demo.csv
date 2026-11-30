@@ -1,0 +1,2 @@
+type,circuit,name,comment,qq,zz,pbsb,id,*name,part,type,divisor/values,unit,comment
+r,demo,temperature,Sample temperature,,08,fe01,,value,,UCH,,C,

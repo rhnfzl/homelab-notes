@@ -1,0 +1,29 @@
+schema_version: 35
+
+# The example does not publish the management UI.
+http:
+  address: 127.0.0.1:3000
+
+dns:
+  bind_hosts: [127.0.0.1, 192.0.2.54]
+  port: 5353
+  upstream_dns: ["192.0.2.53:5353"]
+  bootstrap_dns: ["192.0.2.53:5353"]
+  cache_enabled: false
+  use_private_ptr_resolvers: false
+
+filtering:
+  protection_enabled: true
+  filtering_enabled: true
+  blocking_mode: nxdomain
+
+filters: []
+user_rules: ["||blocked.example.test^"]
+
+querylog:
+  enabled: false
+statistics:
+  enabled: false
+
+log:
+  enabled: true

@@ -1,0 +1,62 @@
+name: homelab-price-watch-example
+
+services:
+  watcher:
+    image: dgtlmoon/changedetection.io:0.70.4
+    command:
+      - python
+      - ./changedetection.py
+      - -d
+      - /datastore
+      - -u
+      - http://shop.example.test:8080/
+      - -u0
+      - '{"title":"Sample mug","include_filters":["#price"],"notification_muted":true}'
+    environment:
+      ALLOW_IANA_RESTRICTED_ADDRESSES: "true"
+      DISABLE_VERSION_CHECK: "true"
+    tmpfs:
+      - /datastore
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:5000/', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 6
+    networks:
+      fixture:
+        aliases: [watcher.example.test]
+
+  dashboard:
+    image: nginx:1.30.8-alpine-slim
+    depends_on:
+      watcher:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PRICE_WATCH_PORT:-15000}:80"
+    configs:
+      - source: dashboard
+        target: /etc/nginx/conf.d/default.conf
+    networks: [default, fixture]
+
+  shop:
+    image: busybox:1.37.0
+    entrypoint: ["sh", "-ec"]
+    command:
+      - |
+        printf '<h1>%s</h1><span id="price">%s</span>\n' \
+          "$${FIXTURE_TITLE}" "$${FIXTURE_PRICE}" > /tmp/index.html
+        exec httpd -f -p 8080 -h /tmp
+    environment:
+      FIXTURE_TITLE: ${FIXTURE_TITLE:-Sample mug}
+      FIXTURE_PRICE: ${FIXTURE_PRICE:-42.00}
+    networks:
+      fixture:
+        aliases: [shop.example.test]
+
+configs:
+  dashboard:
+    file: ./dashboard.conf
+
+networks:
+  fixture:
+    internal: true

@@ -1,0 +1,7 @@
+[
+  {"sample": "unchanged", "currency": "USD", "previous": "45.00", "current": "45.00"},
+  {"sample": "small drop", "currency": "USD", "previous": "45.00", "current": "43.00"},
+  {"sample": "at threshold", "currency": "USD", "previous": "45.00", "current": "40.00"},
+  {"sample": "large drop", "currency": "USD", "previous": "45.00", "current": "35.00"},
+  {"sample": "increase", "currency": "USD", "previous": "45.00", "current": "55.00"}
+]

@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "id": "test-reading",
+      "title": "Test meter reading",
+      "description": "A sample workshop meter reported 450 W.",
+      "link": "https://feed.example.test/notices/test-reading"
+    },
+    {
+      "id": "backup-drill",
+      "title": "Backup & restore drill",
+      "description": "A disposable database restore passed.",
+      "link": "https://feed.example.test/notices/backup-drill"
+    }
+  ]
+}

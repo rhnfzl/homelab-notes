@@ -1,0 +1,45 @@
+name: homelab-energy-example
+
+services:
+  database:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: energy_demo
+      POSTGRES_USER: demo_admin
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Set DB_ADMIN_PASSWORD in .env}
+      READINGS_VIEWER_PASSWORD: ${READINGS_VIEWER_PASSWORD:?Set READINGS_VIEWER_PASSWORD in .env}
+    volumes:
+      - readings:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/10-readings.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U demo_admin -d energy_demo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  grafana:
+    image: grafana/grafana:12.4.14
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      READINGS_VIEWER_PASSWORD: ${READINGS_VIEWER_PASSWORD:?Set READINGS_VIEWER_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - grafana:/var/lib/grafana
+      - ./provisioning:/etc/grafana/provisioning:ro
+      - ./dashboards:/etc/homelab-example/dashboards:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/api/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  readings:
+  grafana:

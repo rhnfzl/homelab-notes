@@ -1,0 +1,30 @@
+name: homelab-proxy-demo
+
+services:
+  proxy:
+    image: jc21/nginx-proxy-manager:2.17.1
+    ports:
+      - "127.0.0.1:18085:80"
+      - "127.0.0.1:18086:81"
+    volumes:
+      - proxy-data:/data
+      - proxy-certificates:/etc/letsencrypt
+
+  origin:
+    image: busybox:1.37.0
+    command: ["httpd", "-f", "-p", "8080", "-h", "/fixture"]
+    read_only: true
+    user: "65534:65534"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - type: bind
+        source: ./index.html
+        target: /fixture/index.html
+        read_only: true
+        bind:
+          create_host_path: false
+
+volumes:
+  proxy-data:
+  proxy-certificates:

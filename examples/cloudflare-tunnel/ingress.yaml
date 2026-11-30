@@ -1,0 +1,4 @@
+ingress:
+  - hostname: tunnel.example.test
+    service: http://origin.example.test:8080
+  - service: http_status:404
