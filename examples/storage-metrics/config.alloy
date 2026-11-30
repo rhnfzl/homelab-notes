@@ -1,0 +1,35 @@
+prometheus.exporter.unix "fixture" {
+	set_collectors = ["textfile"]
+
+	textfile {
+		directory = "/tmp/metrics"
+	}
+}
+
+prometheus.scrape "fixture" {
+	targets         = prometheus.exporter.unix.fixture.targets
+	scrape_interval = "5s"
+	scrape_timeout  = "3s"
+	forward_to      = [prometheus.relabel.fixture.receiver]
+}
+
+prometheus.relabel "fixture" {
+	forward_to = [prometheus.remote_write.storage.receiver]
+
+	rule {
+		source_labels = ["__name__"]
+		regex         = "fixture_storage_(used_percent|last_read_seconds)"
+		action        = "keep"
+	}
+
+	rule {
+		target_label = "instance"
+		replacement  = "host.example.test"
+	}
+}
+
+prometheus.remote_write "storage" {
+	endpoint {
+		url = "http://metrics.example.test:8428/api/v1/write"
+	}
+}

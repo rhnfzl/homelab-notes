@@ -17,6 +17,10 @@ Use one time window and one feed for all the checks. A successful request only t
 
 Review counts, timestamps, and error categories first. Workflow execution details and notification logs can contain the full health payload. Keep exports, sample records from real feeds, and dashboard screenshots in private storage.
 
+An event can become available after an export has already advanced its time window. Compare timestamps that exist on the device with those in the received payload. If the payload never contained the missing event, start at the export window.
+
+Where the exporter supports it, replay a bounded overlap and keep a stable event key so a repeated export stores one copy. Choose the window from observed export delays and check for events outside it. The [late-event example](../../examples/energy-dashboard/README.md#replay-a-late-event) shows the difference with synthetic rows.
+
 ## Rehearse with synthetic data
 
 1. Create a test database with an expendable event table and a separate read-only role.

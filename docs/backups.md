@@ -14,9 +14,23 @@ These schedules and paths are examples. Check how much data you can lose and how
 
 - Restore service data when an update or configuration change damages one application. For a database, use a consistent dump or the database's supported backup process.
 - Restore a guest when its disk or operating system fails. Check that the guest backup includes the volumes you need.
-- Use the offsite copy when local backup storage is unavailable. Keep the repository password, storage credentials, and guest encryption keys in a separately accessible recovery store.
+- Use the [host-loss recovery path](#recover-after-total-host-loss) when both the host and its local backup storage are unavailable.
 
 Check backup freshness, then open or restore a sample. A completed upload says that data was written. A recovery drill tells you whether the data and keys are enough to rebuild the service.
+
+## Recover after total host loss
+
+I use local guest backups for guest failures. When the host and its local backup storage are both gone, I rebuild from configuration and restore unique state from offsite copies.
+
+| Stage | Acceptance check |
+| --- | --- |
+| Recover access | From another machine, open the repository and obtain the backup credentials and encryption keys from independent storage. List and read a backup without the old host. |
+| Build an isolated target | Recreate storage, networks, and guest definitions. Keep scheduled jobs and outbound actions disabled. Rebuild disposable guests, such as the CI runner, from their definitions. |
+| Restore unique state | Recover native application state, databases, persistent volumes, and separate copies of omitted mounts. Restore workflow encryption keys before testing saved connections. |
+| Prove the result | Check backup age and compare a known record or configuration item. Test one application operation, then record the recovery time and anything the backup left out. |
+| Return to service | Review access and network settings before enabling traffic and writers. Bring up one dependency at a time. |
+
+I have restored database and application state on an independent target in my lab. For a local exercise, the [workflow rebuild rehearsal](../examples/rebuild-rehearsal/README.md) starts with an empty replacement database and checks replay through the application. It covers application recovery with a synthetic backup stored on the test guest.
 
 ## Match the workload to its state
 

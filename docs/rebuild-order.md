@@ -2,6 +2,8 @@
 
 I rebuild one layer at a time. Each layer has a check that tells me when it is ready for the next one. Use disposable inputs if you only want to try a service.
 
+If the host and local backup storage are both gone, start with the [offsite recovery checks](backups.md#recover-after-total-host-loss).
+
 | First bring up | Before moving on |
 | --- | --- |
 | [Proxmox and storage](hardware.md) | Verify management access and storage health. Confirm that a recovery copy is available away from the host. |

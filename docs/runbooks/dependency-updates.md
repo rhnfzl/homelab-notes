@@ -22,6 +22,18 @@ A digest pin fixes which bytes to inspect. I also scan the packages found in loc
 
 Known-vulnerability checks cover the packages the scanner can identify. Mounted data and the writable container layer sit outside that check. Release age describes publication or observation time. The image pull in this path does not enforce signatures or provenance.
 
+## Recover an interrupted update
+
+Keep the reviewed revision and expected digest until the deployment has a confirmed outcome. Before retrying, compare that record with the pin on disk, the affected service's running image, and an application-level health check.
+
+| Evidence | Decision |
+| --- | --- |
+| Matching pin and running digest, with a passing application check | Record the successful outcome for this revision. |
+| Prior pin and running image, with a passing application check | Record that the previous version is running. Retry the reviewed candidate only if it is still eligible. |
+| Pin and running image disagree, or health is unknown | Keep the attempt pending. Read the apply and application logs before repeating any change. |
+
+A registry timeout or a maintenance lock can delay a retry. Keep the attempt tied to the same revision and validate again before applying. Stop automatic retries if the intended revision changed or recovery needs a data migration. An image rollback alone cannot undo a schema change.
+
 ## Try the rules offline
 
 The [Renovate settings and observation replay](../../examples/infrastructure-as-code/README.md#replay-a-mutable-tag-offline) use fabricated digests and no registry credentials. The exercise verifies eligibility, expiry of short-lived candidates, and rollback of a tag to an earlier digest. The Renovate configuration uses a Docker Hub example. Renovate's Docker release-age support depends on Docker Hub timestamps. The separate observation replay models the selected GHCR case. It leaves PR creation, host deployment, image scanning, and service rollback outside the exercise.

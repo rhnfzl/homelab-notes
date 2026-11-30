@@ -20,4 +20,17 @@ Each `run --rm` removes its container after the command exits. Run `docker compo
 
 I checked the message definition and verified both synthetic results, `42` and `43`.
 
+## Compare read-only settings snapshots
+
+Before and after a service visit, I capture the same allowlist of settings through read-only queries. I record the time and source and confirm each required setting returned a value. If a read times out or comes back empty, retry it within the capture window. Mark the snapshot incomplete if a required reading still fails.
+
+Save the complete captures separately and compare them by setting name. A missing key in the second capture does not establish a setting change.
+
+| Fabricated key | Before | After | Partial read |
+| --- | --- | --- | --- |
+| `fixture_setting_a` | 40 | 42 | 42 |
+| `fixture_setting_b` | 8 | 8 | No response |
+
+The complete pair reports one change, from 40 to 42. The partial capture cannot confirm the state of both settings. A cached value from before the service visit is stale for this comparison, even if the query returns it. These keys and values are sample data. The Compose fixture does not read or write a real controller.
+
 [ebusd run options](https://github.com/john30/ebusd/wiki/2.-Run) · [Message definitions](https://github.com/john30/ebusd/wiki/4.1.-Message-definition) · [ebusd 26.1](https://github.com/john30/ebusd/releases/tag/26.1)

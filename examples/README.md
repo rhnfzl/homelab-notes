@@ -55,6 +55,7 @@ Use sample data and disposable credentials. Each guide describes its prerequisit
 | Beszel | [Resource monitoring](beszel/README.md) | Enroll an isolated agent and check that the hub records a sample. |
 | Glances | [Read Linux metrics](glances/README.md) | Query counters without a host mount. |
 | Loki and Alloy | [Log collection](observability/README.md) | Send a synthetic log through a collector and query it in the log store. |
+| VictoriaMetrics, Alloy, and Grafana | [Host storage metrics](storage-metrics/README.md) | Scrape fabricated metrics and filter out a stale reading in Grafana. |
 | Restic | [Backup and restore](restic-backup/README.md) | Restore a sample export and compare the restored bytes. |
 | WAL-G | [Point-in-time recovery](wal-g/README.md) | Restore the row written before the target time. |
 | Proxmox Backup Server | [Datastore setup](proxmox-backup-server/README.md) | Configure a disposable datastore and rehearse a file restore. |
