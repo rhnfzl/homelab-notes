@@ -14,6 +14,17 @@ The job runs without host administration access or a Docker socket. Runner regis
 
 If a check stays queued, I check runner availability first. If the job started and failed, I read the first failing check. Before merging I confirm that the passing result belongs to the current pull request head.
 
+## Recover interrupted runner maintenance
+
+I stop the job controller before changing the runner's clean baseline. Maintenance can interrupt an active job. I keep the existing snapshot selected until the replacement passes its checks.
+
+1. Record whether the controller was accepting jobs, then stop it and restore the selected baseline.
+2. Apply the runner changes and verify its tools inside the job environment. Check that no previous job state remains.
+3. Save and select the replacement snapshot only after those checks pass. Restore the controller's recorded state.
+4. If maintenance stops before completion, leave the controller stopped. Verify the selected snapshot and resume maintenance from the last verified baseline.
+
+For a dry run, label two disposable snapshots A and B. Start maintenance with A selected, then simulate a failure before B passes verification. Expect A to stay selected and the controller to stay stopped. Repeat with a passing verification and confirm a fresh job starts from B.
+
 ## Build and deploy the website
 
 I run the full website checks on my Mac before opening my own batch pull requests. Other pull requests can use GitHub-hosted checks. The website builder is a separate Proxmox guest with its own acceptance checks.

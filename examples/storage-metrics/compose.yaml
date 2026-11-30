@@ -1,0 +1,45 @@
+services:
+  metrics:
+    image: victoriametrics/victoria-metrics:v1.157.0@sha256:322a7a92fdcc269280e9c38af94c83bc76827a31b792acbc60e44394e7f29c20
+    command:
+      - -storageDataPath=/storage
+      - -retentionPeriod=1d
+      - -loggerLevel=WARN
+    volumes:
+      - metrics-data:/storage
+    networks:
+      default:
+        aliases: [metrics.example.test]
+  alloy:
+    image: grafana/alloy:v1.22.0
+    depends_on: [metrics]
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        mkdir -p /tmp/metrics
+        now=$$(date +%s)
+        cat > /tmp/metrics/storage.prom <<FIXTURE
+        fixture_storage_used_percent{pool="sample-fresh"} 68
+        fixture_storage_used_percent{pool="sample-stale"} 84
+        fixture_storage_last_read_seconds{pool="sample-fresh"} $$now
+        fixture_storage_last_read_seconds{pool="sample-stale"} $$((now - 600))
+        FIXTURE
+        exec /bin/alloy run --disable-reporting --storage.path=/tmp/alloy-data /etc/alloy/config.alloy
+    volumes:
+      - ./config.alloy:/etc/alloy/config.alloy:ro
+  grafana:
+    image: grafana/grafana:12.4.14
+    depends_on: [metrics]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set a disposable Grafana password}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    ports:
+      - "127.0.0.1:18300:3000"
+    volumes:
+      - ./datasource.yaml:/etc/grafana/provisioning/datasources/storage.yaml:ro
+
+volumes:
+  metrics-data:

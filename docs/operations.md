@@ -8,6 +8,7 @@ I use a different check for each stage of a change. A green build tells me the c
 | Investigate a quiet data feed | [Freshness and configuration drift](#freshness-and-configuration-drift) | Read the latest output and check whether the expected producer is still present. |
 | Trace a failing request | [Network paths](runbooks/network-paths.md) | Check name resolution, route selection, and the application in order. |
 | Check a service's outbound access | [Outbound access](#outbound-access) | Verify one needed destination and one expected denial from the same workload. |
+| Explain an alert or a missing notification | [Alert state and delivery](#alert-state-and-delivery) | Compare the last valid check, the saved incident state, and the delivery result. |
 | Maintain a container host | [Service operations](runbooks/service-operations.md) | Compare host pressure, service status, and a real application action. |
 | Recover after a failure | [Backup coverage](backups.md#choose-a-recovery-path) and [rebuild order](rebuild-order.md) | Restore the right data into an isolated target and exercise it through the application. |
 | Recover an interrupted change | [Resume an interrupted change](#resume-an-interrupted-change) | Read the recorded operation and check its destination before retrying. |
@@ -18,6 +19,22 @@ I use a different check for each stage of a change. A green build tells me the c
 I check the age of the last stored result because an application can stay up while a scheduled producer stops. I also check that each expected stream has a freshness rule. A missing rule prevents a useful alert even when the underlying check works. The [PostgreSQL exercise](../examples/energy-dashboard/README.md#spot-a-stalled-writer) shows a fresh stream, a stale stream, and one with no rows.
 
 I version Grafana dashboard definitions and compare the deployed dashboards with the tracked definitions. I treat a UI edit as a proposed change. I review the definition before updating the tracked copy, since the next configuration run applies the tracked version again. For a useful comparison, focus on queries, fields and panel behavior. Leave server-generated IDs and timestamps outside the comparison.
+
+## Alert state and delivery
+
+For periodic checks that allow a confirmation window, I notify on a confirmed change. I keep the incident open when I lose the evidence needed to clear it.
+
+| Check result | Incident state | Notification |
+| --- | --- | --- |
+| First overdue reading after a healthy result | Await confirmation | None yet. |
+| Next valid check still finds it overdue | Open | One failure notice. |
+| Later check confirms the same fault | Open | Keep the existing incident. |
+| Query fails or provides no usable result | Keep prior state | Record the check failure. A missing result cannot confirm recovery. |
+| A valid check finds a current reading | Recovered | Send a recovery notice for an open incident. |
+
+Keep the incident and delivery records separate. A provider acknowledgment proves it accepted the send. An interrupted request can leave the delivery result unknown. Check for an acknowledgment or a saved receipt before repeating a send that could have reached its destination.
+
+Practice with a fabricated stream. Feed the check an overdue result twice, then a query failure, another overdue result, and a current reading. Expect one failure notice and one recovery notice. The [uptime exercise](../examples/uptime-monitor/README.md) shows a real local service status change.
 
 ## Outbound access
 

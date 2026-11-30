@@ -8,6 +8,28 @@ Proxmox manages virtual machines and Linux containers. Portainer manages Docker 
 
 For a recoverability check, confirm which volumes and mounts carry state. Back up the app data separately. [Rehearse a guest restore](../backups.md#rehearse-a-guest-restore) in an isolated network, then check the app and its stored data.
 
+## Check Proxmox storage headroom
+
+Check the storage layer that produced the warning before changing disk allocations. A logical volume manager (LVM) thin pool shares physical space across guest disks. It stores allocation records in a separate metadata area.
+
+| Reading | Where to check | What it tells me |
+| --- | --- | --- |
+| Guest filesystem usage | `df -h` inside the affected guest | Whether the filesystem has room for its own writes. |
+| Thin-pool data usage | Pool `data_percent` on the host | How much of the pool's allocated data space is in use. |
+| Thin-pool metadata usage | Pool `metadata_percent` on the host | How much space remains for allocation records and snapshots. |
+| Expansion reserve | Volume group `vg_free` on the host | How much unallocated capacity LVM can use to grow the pool. |
+
+On an LVM host, these inventory commands read state. Run them with an account allowed to inspect LVM.
+
+```sh
+lvs --units g -o vg_name,lv_name,lv_size,data_percent,metadata_percent,seg_monitor,lv_profile
+vgs --units g -o vg_name,vg_size,vg_free
+```
+
+Check which profile applies and whether the pool is monitored. Compare the configured expansion step with the reserve. For example, a 5% data-space increment on a 400 GiB pool needs about 20 GiB before extent rounding and any metadata growth. A 12 GiB reserve cannot fund that full step. Expanding the pool leaves the guest's filesystem size unchanged.
+
+If backups or trim coincide with slow services, compare I/O pressure and disk latency for the same time window. Check the source timestamp before interpreting a graph. The [synthetic metrics exercise](../../examples/storage-metrics/README.md) demonstrates this timestamp check.
+
 ## Semaphore UI
 
 Semaphore UI runs automation jobs against selected targets. Before changing infrastructure, I check a job's repository revision, inventory, and inputs. For a rehearsal, use a test template that reads an OS fact from a disposable guest and exits. Check that the job logs show the expected target and stop if the inventory points anywhere else. Keep credentials and live inventories outside the example. [Semaphore UI](https://github.com/semaphoreui/semaphore).
