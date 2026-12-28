@@ -19,6 +19,35 @@ The container has no network, and the output stays in the terminal. The sample u
 
 Each `run --rm` removes its container. `docker compose down` clears the project after an interrupted run.
 
+## Replay a restored queue
+
+Suppose a backup contains an old alert, an interrupted send and a new drop. Only the new drop should reach the test receiver. Use the same event ID on each replay. A price alone cannot identify an event because two sales can have the same price.
+
+```sh
+docker compose run --rm -T relay python - <<'PY'
+import json
+from pathlib import Path
+from relay import choose_candidates
+
+policy = json.loads(Path("policy.json").read_text())
+samples = json.loads(Path("observations.json").read_text())
+offers = {item["sample"]: item for item in choose_candidates(samples, policy)}
+queue = {"sale-1": "at threshold", "sale-2": "large drop", "sale-3": "large drop"}
+receipts = {"sale-1": "confirmed", "sale-2": "unknown", "sale-3": "unsent"}
+received = []
+for _ in range(2):
+    for event, sample in queue.items():
+        if receipts.get(event) == "unsent":
+            received.append((event, offers[sample]["price"]))
+            receipts[event] = "confirmed"
+assert received == [("sale-3", "35.00")]
+assert receipts["sale-2"] == "unknown"
+print(received)
+PY
+```
+
+Expect `[('sale-3', '35.00')]`. The two passes share the same in-memory receipts. The example sends nothing and discards its state on exit. A real relay needs durable receipts and a way to [reconcile interrupted sends](../../docs/runbooks/personal-apps.md#recover-price-alerts-without-sending-repeats).
+
 I tested both thresholds and checked that a mismatched currency fails before returning any candidates.
 
 [Python container image](https://hub.docker.com/_/python)

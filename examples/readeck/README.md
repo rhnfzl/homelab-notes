@@ -23,4 +23,4 @@ Stop the service when finished. `down` keeps the volume. Use `down --volumes` to
 docker compose -f base.compose.yaml -f example.compose.yaml down
 ```
 
-I tested sign-in and saved a synthetic article and a direct PDF link. Both bookmarks survived a restart. The article had a readable archive. The tested release kept the PDF link without archiving its file. A restore from backup has yet to be tested.
+I tested Readeck 0.23.6 with a disposable account, a synthetic article and a direct PDF link. Both bookmarks survived a restart. I could read the archived article. Readeck kept the PDF link without archiving the file. I did not test a backup restore.
