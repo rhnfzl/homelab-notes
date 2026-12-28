@@ -22,6 +22,16 @@ Check backup freshness, then open or restore a sample. A completed upload says t
 
 I use local guest backups for guest failures. When the host and its local backup storage are both gone, I rebuild from configuration and restore unique state from offsite copies.
 
+My Proxmox Backup Server runs on the same physical host as the guests it protects. The offsite copies contain selected application data. They do not contain complete guest images. A second guest on the same host still depends on that host.
+
+Before a drill, mark the failed machine and everything it stores as unavailable. Pick a recovery path using only the copies you can still reach.
+
+| What survives | What you can recover |
+| --- | --- |
+| A verified guest backup on independent storage | Restore the guest on compatible hardware. Recover excluded mounts separately. |
+| Configuration and offsite application data | Create fresh guests. Restore each application and its state in [dependency order](rebuild-order.md). |
+| Configuration alone | Recreate the service. Record which data you cannot recover before allowing new writes. |
+
 | Stage | Acceptance check |
 | --- | --- |
 | Recover access | From another machine, open the repository and obtain the backup credentials and encryption keys from independent storage. List and read a backup without the old host. |
@@ -31,6 +41,18 @@ I use local guest backups for guest failures. When the host and its local backup
 | Return to service | Review access and network settings before enabling traffic and writers. Bring up one dependency at a time. |
 
 I have restored database and application state on an independent target in my lab. For a local exercise, the [workflow rebuild rehearsal](../examples/rebuild-rehearsal/README.md) starts with an empty replacement database and checks replay through the application. It covers application recovery with a synthetic backup stored on the test guest.
+
+### Time a recovery drill
+
+Start the clock at simulated failure. Include detection, access from another machine, storage preparation and service checks. Record the age of the newest usable backup separately.
+
+1. Check that the replacement has enough memory, disk space and room for temporary writes.
+2. Restore into an isolated network. Keep physical devices, scheduled tasks and external notifications disconnected.
+3. Resolve a test name, open the automation interface and read a known database record.
+4. Run a synthetic workflow against the restored data. Test the proxy locally with outside access disabled.
+5. Stop the clock when all required operations pass. Record failed checks, elapsed time and cleanup separately.
+
+For example, detection and access take 8 minutes, rebuilding takes 32 and service checks take 11. That gives 51 minutes for this fictional drill. A time target remains an estimate until a drill measures it.
 
 ## Match the workload to its state
 

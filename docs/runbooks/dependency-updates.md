@@ -8,13 +8,23 @@ I use Renovate to find updates automatically. I give each proposed version time 
 | --- | --- | --- |
 | Versioned release | Use a release timestamp and a 14-day minimum age. For covered sources, hold updates when the timestamp is missing. | A newly published dependency cannot enter the normal path immediately. |
 | Mutable tag | Resolve the tag to a digest and record when that digest was first observed. Wait 14 days. A superseded digest needs at least seven observed days on the tag to remain eligible. | A frequently republished tag can still yield an older eligible digest. A short-lived digest drops out. |
-| Pull request | Pin the exact bytes and test the exact PR head. A hold blocks the automated path. A new commit starts the review window again. | A review of one digest cannot approve a later change to the PR. |
+| Pull request | Test the latest commit. A hold blocks automation. For a mutable tag, recheck the proposed digest against the current registry result. | A new commit needs fresh validation. An unchanged digest keeps its observation history. |
 | Host apply | Accept only eligible merged changes. The image updater limits changes to image pins in its own Compose file and checks that the repository stays the same. Other changes follow their own manual or configured path. | Approval to change an image version gives limited deployment authority. |
 | Health and recovery | Check affected services and restore the prior pin if the rollout fails its health checks. Review migrations ahead of time. | An older image might fail against a newer data schema. Keep a tested data restore for changes that can migrate state. |
 
-The mutable-tag watcher handles selected GHCR tags. It stores observation history between runs. The interval between polls limits what it sees. A tag that changes and changes back between polls will go unnoticed. If the watcher observes a return to a known digest, it discards the later candidates it recorded. An image has to remain available by digest when the updater pulls it.
+The watcher tracks selected mutable tags on GitHub Container Registry (GHCR) and Docker Hub. A digest identifies the exact image behind a tag. The watcher keeps a separate history for each tag. A change that reverses between polls can go unnoticed.
 
-I keep changes such as major releases, selected database migrations, and updates to the tools that enforce CI checks in manual review. The eligibility check only answers whether a candidate may proceed. Checks on the exact PR, scope checks on the host, and a health check answer different questions.
+### When a registry stops answering
+
+Suppose both tags have pointed to their current images for 15 observed days. One lookup fails today. The watcher keeps that tag's history but excludes its image from this run. The other image can still qualify. A pull request that includes the unresolved image must wait.
+
+When the lookup works again, compare the digest with its history. A return to a known digest withdraws the later candidates. The updater still needs to pull the selected image by digest.
+
+Before an automatic merge, check that only the approved image references changed. All services sharing a reference must agree on its digest. Require the latest validation run on the exact commit to pass. An earlier pass cannot override a newer failure or a pending run.
+
+### Changes I review manually
+
+I review major releases, selected database migrations and updates to the tools that enforce CI checks. The eligibility check only answers whether a candidate may proceed. I also verify the exact commit, the changes allowed on the host and the health of the updated service.
 
 ## Check what is deployed
 
@@ -36,6 +46,6 @@ A registry timeout or a maintenance lock can delay a retry. Keep the attempt tie
 
 ## Try the rules offline
 
-The [Renovate settings and observation replay](../../examples/infrastructure-as-code/README.md#replay-a-mutable-tag-offline) use fabricated digests and no registry credentials. The exercise verifies eligibility, expiry of short-lived candidates, and rollback of a tag to an earlier digest. The Renovate configuration uses a Docker Hub example. Renovate's Docker release-age support depends on Docker Hub timestamps. The separate observation replay models the selected GHCR case. It leaves PR creation, host deployment, image scanning, and service rollback outside the exercise.
+The [offline replay](../../examples/infrastructure-as-code/README.md#replay-a-mutable-tag-offline) uses fabricated digests. It covers short-lived candidates, a tag rollback and a missed lookup for one of two tags. The separate Renovate example uses release timestamps. Neither exercise contacts a registry to resolve tags, opens a pull request or changes a running service.
 
 See [Renovate release-age behavior](https://docs.renovatebot.com/configuration-options/#minimumreleaseagebehaviour) and [CI in the homelab](../ci-and-website.md).

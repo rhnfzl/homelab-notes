@@ -2,7 +2,7 @@
 
 I rebuild one layer at a time. Each layer has a check that tells me when it is ready for the next one. Use disposable inputs if you only want to try a service.
 
-If the host and local backup storage are both gone, start with the [offsite recovery checks](backups.md#recover-after-total-host-loss).
+If the host and local backup storage are both gone, start with the [offsite recovery checks](backups.md#recover-after-total-host-loss). For a [timed recovery drill](backups.md#time-a-recovery-drill), include the time needed to regain access.
 
 | First bring up | Before moving on |
 | --- | --- |

@@ -20,6 +20,21 @@ I check the age of the last stored result because an application can stay up whi
 
 I version Grafana dashboard definitions and compare the deployed dashboards with the tracked definitions. I treat a UI edit as a proposed change. I review the definition before updating the tracked copy, since the next configuration run applies the tracked version again. For a useful comparison, focus on queries, fields and panel behavior. Leave server-generated IDs and timestamps outside the comparison.
 
+### Did the scheduled job finish its work?
+
+A scheduled job can report a blocked sign-in and exit with status zero. The scheduler sees a clean exit. The data still needs an update. I record the outcome alongside the exit status and check the last completed result.
+
+Try this sequence with a fictional import. Start with one successful run and an empty incident list.
+
+| Run | Exit status | Outcome | What to show |
+| --- | --- | --- | --- |
+| Sign-in fails and the job reports it | 0 | `blocked` | Open a warning. Keep the previous completion time. |
+| Another run owns the lock | 0 | `skipped` | Keep the warning. No new work finished. |
+| Some records arrive | 0 | `partial` | Keep the warning and identify the missing records. |
+| All expected records arrive | 0 | `ok` | Confirm the output, advance the completion time and clear the warning. |
+
+An idle run has no work to do. It cannot prove recovery from a previous failure. If no run appears, check the scheduler and the [log pipeline](runbooks/service-operations.md#loki-and-grafana).
+
 ## Alert state and delivery
 
 For periodic checks that allow a confirmation window, I notify on a confirmed change. I keep the incident open when I lose the evidence needed to clear it.
