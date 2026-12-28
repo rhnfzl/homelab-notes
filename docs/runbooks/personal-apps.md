@@ -15,6 +15,19 @@ The [price watch example](../../examples/price-watch/README.md) runs the fixture
 
 Save the watcher settings with its supported backup. Restore them into an instance that can only reach the fixture, then repeat the check. Keep real URLs, watch lists, and alert destinations in private storage.
 
+### Recover price alerts without sending repeats
+
+The watch remembers what the page showed. The relay remembers which offers triggered alerts. A separate delivery record says whether an alert reached the notification provider. Restoring the watch alone can make an old offer look new.
+
+1. Pause polling and delivery. Restore the watch, comparison history and pending alerts from a consistent point.
+2. Check the product variant, availability, currency and price against the fixture. Treat a missing offer as unknown.
+3. Match each pending alert to a saved receipt using its original event ID. Skip confirmed deliveries.
+4. Hold uncertain deliveries for review. A timeout can occur after the provider accepted the message.
+5. Replay a confirmed drop twice against a test receiver. Check that the receiver gets no extra copy.
+6. Submit a new qualifying drop with a new event ID. Check that the receiver gets one alert before resuming delivery.
+
+The [offline relay exercise](../../examples/price-relay/README.md#replay-a-restored-queue) tests that decision with synthetic events. Keep receipt contents and purchase history private.
+
 ## Family tree with Gramps Web
 
 Gramps Web keeps family records and the files attached to them. Rehearse with two fictional relatives, one relationship, and one dummy image. Export the tree as Gramps XML and export its media. Restore both into an isolated instance. Open the relationship and the image after the import. [Gramps Web export documentation](https://github.com/gramps-project/gramps-web-docs/blob/main/docs/en/administration/export.md).

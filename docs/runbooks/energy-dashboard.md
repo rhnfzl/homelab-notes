@@ -11,6 +11,20 @@ I check the sensor, then the collector, then the database and dashboard. When on
 
 Write down the time range and use the same window at each step. An absent reading is different from a reading of zero. Check the source before calculating totals or adding a missing value.
 
+## When the readings look right but the cost looks low
+
+I keep dated electricity and gas rates in one place. Each fuel can have a fixed or a changing rate. Home Assistant shows a live estimate. Grafana reads hourly costs calculated from recorded use and the rates for that period.
+
+Check three things before accepting a daily total.
+
+1. **Meter coverage.** Count the expected intervals between two local midnights. Include days when the clocks change. Look for missing intervals and duplicate readings.
+2. **Price coverage.** Check each interval with imported electricity, exported electricity or gas use. Match the rate to the interval and unit. A missing price leaves the amount unknown. A published price of zero is valid.
+3. **Calculation time.** Check when the calculation last ran. A future price can arrive before the meter records any use.
+
+If a price arrives late, recalculate the affected intervals. Compare the corrected rows with the same period in Grafana. Check import cost, export credit and gas cost separately before combining them.
+
+The [sample cost check](../../examples/energy-dashboard/README.md#find-an-incomplete-cost-total) shows how a missing rate can make a partial sum look complete.
+
 ## Change a data producer
 
 Before removing an old collector, list the streams it writes and identify every dashboard and alert that reads them. Keep the old path available during the comparison. Send replacement output to a separate destination if both writers would otherwise write the same events.

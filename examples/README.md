@@ -24,7 +24,7 @@ Use sample data and disposable credentials. Each guide describes its prerequisit
 | n8n | [Classify a reading](workflow/README.md) | Run a workflow and compare results above and below a threshold. |
 | Health data workflows | [Store a synthetic webhook event](health-ingestion/README.md) | Reject invalid input and store one row for each event ID. |
 | Health Auto Export | [Set up a test export](health-ingestion/health-auto-export.md) | Select the REST or MQTT settings for a dedicated test destination. |
-| Grafana and PostgreSQL | [Energy dashboard](energy-dashboard/README.md) | Read sample data with a read-only account and [spot an overdue stream](energy-dashboard/README.md#spot-a-stalled-writer). |
+| Grafana and PostgreSQL | [Energy dashboard](energy-dashboard/README.md) | [Spot an overdue stream](energy-dashboard/README.md#spot-a-stalled-writer) and [find an incomplete cost total](energy-dashboard/README.md#find-an-incomplete-cost-total). |
 | TimescaleDB | [Use a hypertable](energy-dashboard/timescale.md) | Initialize and inspect the sample hypertable in a separate database. |
 | pgAdmin 4 | [Connect to a sample database](pgadmin/README.md) | Load a sample connection and check what the read-only account can do. |
 
@@ -37,7 +37,7 @@ Use sample data and disposable credentials. Each guide describes its prerequisit
 | Karakeep | [Search saved bookmarks](karakeep/README.md) | Save and search a text bookmark, then find it after recreating the containers. |
 | CouchDB | [Store and retrieve a document](couchdb/README.md) | Reject an anonymous write and check that a saved document persists. |
 | changedetection.io | [Price watch](price-watch/README.md) | Detect a price change while ignoring a heading change. |
-| Price relay | [Configure a watch threshold](price-relay/README.md) | Select sample changes that meet the configured rule. |
+| Price relay | [Configure a watch threshold](price-relay/README.md) | Select qualifying offers and [replay a restored queue](price-relay/README.md#replay-a-restored-queue) without duplicate alerts. |
 | Gramps Web | [Restore a family tree](gramps-web/README.md) | Restore two fictional people and their relationship into a second instance. |
 | Forgejo | [Host a Git repository](forgejo/README.md) | Create and clone a private repository, then fetch the same commit after a restart. |
 | LiteLLM | [Route a model request](litellm/README.md) | Return a fixed reply for a known alias and reject an unknown alias without a provider connection. |

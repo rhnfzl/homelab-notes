@@ -39,6 +39,34 @@ docker compose exec -T database psql -X -v ON_ERROR_STOP=1 -U demo_admin -d ener
 
 Look for `energy|fresh`, `heating|stale`, and `weather|missing`. The expected stream list keeps missing data visible. A dashboard query over actual rows alone could hide that stream.
 
+## Find an incomplete cost total
+
+Run this read-only query against the example database. It uses three fictional hours of imported energy in kWh. Each rate is in cents per kWh. The final hour has a real zero price.
+
+```sh
+docker compose exec -T database psql -XAt -v ON_ERROR_STOP=1 -U demo_admin -d energy_demo <<'SQL'
+WITH hours(slot, kwh, rate) AS (
+  VALUES (1, 2, 20), (2, 3, NULL), (3, 1, 0)
+), coverage AS (
+  SELECT count(*) FILTER (WHERE kwh IS NULL) AS missing,
+         count(*) FILTER (WHERE kwh > 0 AND rate IS NULL) AS unpriced,
+         sum(kwh * rate) AS subtotal
+  FROM generate_series(1, 3) AS expected(slot)
+  LEFT JOIN hours USING (slot)
+)
+SELECT missing, unpriced, subtotal,
+       CASE WHEN missing + unpriced = 0 THEN subtotal::text ELSE 'incomplete' END
+FROM coverage;
+SQL
+```
+
+Expect `0|1|40|incomplete`. All meter readings arrived. The sum skips the unpriced hour and shows only 40 cents.
+
+- Replace `(2, 3, NULL)` with `(2, 3, 10)`. Expect `0|0|70|70`.
+- Remove the second tuple entirely. Expect `1|0|40|incomplete`. Starting from the expected hours makes the gap visible.
+
+This example assumes one record per slot and excludes fees and export credits. See the [cost checks](../../docs/runbooks/energy-dashboard.md#when-the-readings-look-right-but-the-cost-looks-low) for a full day.
+
 ## Replay a late event
 
 Use the running database to [replay two fabricated events](cutover.sql). The first export misses an event that appears after its checkpoint advances. A second export replays an overlapping window and uses the same event key to skip the repeat.

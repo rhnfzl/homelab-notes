@@ -42,7 +42,7 @@ The validator checks the sample rules. They limit dependency proposals to the Fr
 
 ## Replay a mutable tag offline
 
-Use Python 3.9 or newer with IANA timezone data. Run the commands from this directory. This example models a single tag using synthetic digests and timestamps.
+Use Python 3.9 or newer with IANA timezone data. Run the commands from this directory. The example uses synthetic digests and timestamps.
 
 ```sh
 python3 quarantine.py
@@ -51,8 +51,12 @@ python3 -B -m unittest -v test_quarantine
 
 The command returns the older digest. It was first seen 15 days before evaluation and remained on the tag for eight days. The current digest is only seven days old. The tests cover the age boundary, short-lived candidates, a rollback to an earlier digest, and invalid inputs.
 
+For the two-tag test, the reader and cache images first appear on day zero. On day 15 only the reader lookup succeeds. The test expects only the reader in the result. Both qualify on day 16 when the cache responds with its original digest.
+
+`eligible_updates` reads each tag's prior observations and the current successful lookups. Omit a tag when its lookup fails. The caller owns the history and would save successful observations after each poll. This example keeps everything in memory.
+
 The public Renovate settings use a release timestamp and enable Docker digest pinning. The Python replay illustrates the separate observation policy for a registry tag. It reads no registry or production state and opens no pull request. See the [dependency update runbook](../../docs/runbooks/dependency-updates.md) for the remaining controls.
 
 ## What I checked
 
-The mocked Terraform plan passed. Ansible predicted one change, wrote the expected settings, and reported zero changes on its second apply. The Renovate validator passed with network access disabled. The observation replay returned the older digest, and all six test cases passed. These checks do not need credentials or a target guest.
+The mocked Terraform plan passed. Ansible predicted one change, wrote the expected settings, and reported zero changes on its second apply. The Renovate validator passed with network access disabled. The observation replay returned the older digest. The tests also checked a missing lookup and a withdrawal on the current poll. These checks do not need credentials or a target guest.

@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 import unittest
 from zoneinfo import ZoneInfo
 
-from quarantine import eligible_digest
+from quarantine import eligible_digest, eligible_updates
 
 A, B, C = ("sha256:" + character * 64 for character in "abc")
 START = datetime(2025, 1, 1, tzinfo=timezone.utc)
@@ -13,6 +13,24 @@ def day(offset):
 
 
 class QuarantineTest(unittest.TestCase):
+    def test_failed_lookup_skips_only_that_tag_and_keeps_its_age(self):
+        histories = {"reader": [(day(0), A)], "cache": [(day(0), B)]}
+        self.assertEqual(
+            eligible_updates(histories, {"reader": A}, day(15)), {"reader": A}
+        )
+        self.assertEqual(histories["cache"], [(day(0), B)])
+        self.assertEqual(
+            eligible_updates(histories, {"reader": A, "cache": B}, day(16)),
+            {"reader": A, "cache": B},
+        )
+
+    def test_current_lookup_can_withdraw_a_candidate_before_merge(self):
+        histories = {"reader": [(day(0), A), (day(8), B)]}
+        self.assertEqual(
+            eligible_updates(histories, {"reader": A}, day(23)), {"reader": A}
+        )
+        self.assertEqual(eligible_updates(histories, {}, day(23)), {})
+
     def test_waits_for_full_age(self):
         log = [(day(0), A), (day(5), A)]
         self.assertIsNone(eligible_digest(log, day(13)))

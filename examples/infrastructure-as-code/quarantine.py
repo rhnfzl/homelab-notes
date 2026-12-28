@@ -42,6 +42,19 @@ def eligible_digest(observations, now):
     return None
 
 
+def eligible_updates(histories, lookups, now):
+    """Return eligible images for this poll. A missing lookup leaves its log intact."""
+    updates = {}
+    for tag, observations in histories.items():
+        if tag not in lookups:
+            continue
+        current = [*observations, (now, lookups[tag])]
+        digest = eligible_digest(current, now)
+        if digest is not None:
+            updates[tag] = digest
+    return updates
+
+
 if __name__ == "__main__":
     start = datetime(2025, 1, 1, tzinfo=timezone.utc)
     older = "sha256:" + "a" * 64
